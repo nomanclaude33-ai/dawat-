@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer profile stored per Firebase user ID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "totalOrders": { "type": "integer" },
+        "totalSpent": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email"]
+    },
+    "CustomerAddress": {
+      "title": "CustomerAddress",
+      "description": "Saved customer delivery address.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "addressLine": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "landmark": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 80 },
+        "pincode": { "type": "string", "maxLength": 16 },
+        "isDefault": { "type": "boolean" }
+      },
+      "required": ["userId", "label", "addressLine"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized restaurant administrator role record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["owner", "manager", "staff"] },
+        "displayName": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "FoodCategory": {
+      "title": "FoodCategory",
+      "description": "Restaurant menu category metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 240 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "sortOrder": { "type": "integer" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["name", "slug", "sortOrder", "isActive"]
+    },
+    "FoodItem": {
+      "title": "FoodItem",
+      "description": "Individual dish offered on the Dawat Hub menu.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 600 },
+        "categoryId": { "type": "string", "maxLength": 80 },
+        "categoryName": { "type": "string", "maxLength": 80 },
+        "price": { "type": "number" },
+        "discountPrice": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "isVeg": { "type": "boolean" },
+        "isAvailable": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isBestseller": { "type": "boolean" },
+        "spiceLevel": { "type": "string", "enum": ["Mild", "Medium", "Spicy", "Royal Hot", "None"] },
+        "prepTimeMins": { "type": "integer" },
+        "rating": { "type": "number" }
+      },
+      "required": ["name", "categoryId", "price", "isVeg", "isAvailable"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional discount code.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "description": { "type": "string", "maxLength": 200 },
+        "discountType": { "type": "string", "enum": ["percentage", "fixed"] },
+        "discountValue": { "type": "number" },
+        "minOrderAmount": { "type": "number" },
+        "maxDiscount": { "type": "number" },
+        "expiresAt": { "type": "string", "maxLength": 40 },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["code", "discountType", "discountValue", "minOrderAmount", "isActive"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer food order with pricing breakdown and live fulfillment status.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 40, "pattern": "^[A-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "customerPhone": { "type": "string", "minLength": 7, "maxLength": 20 },
+        "customerEmail": { "type": "string", "maxLength": 160 },
+        "fulfillmentType": { "type": "string", "enum": ["delivery", "takeaway"] },
+        "deliveryAddress": { "type": "string", "maxLength": 350 },
+        "landmark": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "couponCode": { "type": "string", "maxLength": 32 },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "tax": { "type": "number" },
+        "deliveryCharge": { "type": "number" },
+        "total": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cod", "upi", "online"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "failed", "refunded"] },
+        "status": { "type": "string", "enum": ["placed", "confirmed", "preparing", "ready", "completed", "cancelled"] },
+        "cancellationReason": { "type": "string", "maxLength": 240 },
+        "createdAtIso": { "type": "string", "maxLength": 40 },
+        "updatedAtIso": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["orderNumber", "userId", "customerName", "customerPhone", "fulfillmentType", "subtotal", "tax", "deliveryCharge", "total", "paymentMethod", "paymentStatus", "status"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Payment transaction reference linked to an order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["cod", "upi", "online"] },
+        "status": { "type": "string", "enum": ["pending", "paid", "failed", "refunded"] },
+        "transactionRef": { "type": "string", "maxLength": 128 },
+        "createdAtIso": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["orderId", "userId", "amount", "method", "status"]
+    },
+    "RestaurantSettings": {
+      "title": "RestaurantSettings",
+      "description": "Storewide Dawat Hub configuration.",
+      "type": "object",
+      "properties": {
+        "restaurantName": { "type": "string", "maxLength": 100 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 300 },
+        "openingHours": { "type": "string", "maxLength": 160 },
+        "taxRatePercent": { "type": "number" },
+        "deliveryCharge": { "type": "number" },
+        "freeDeliveryThreshold": { "type": "number" },
+        "minOrderValue": { "type": "number" },
+        "isOpen": { "type": "boolean" },
+        "acceptingOnlineOrders": { "type": "boolean" },
+        "deliveryAvailable": { "type": "boolean" }
+      },
+      "required": ["restaurantName", "taxRatePercent", "deliveryCharge", "minOrderValue", "isOpen", "acceptingOnlineOrders"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app notification for admins or customers.",
+      "type": "object",
+      "properties": {
+        "recipientRole": { "type": "string", "enum": ["admin", "customer"] },
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 400 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "isRead": { "type": "boolean" },
+        "createdAtIso": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["recipientRole", "title", "message", "isRead"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile documents."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/CustomerAddress" },
+      "description": "Customer saved delivery addresses."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Admin role records."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/FoodCategory" },
+      "description": "Public food categories."
+    },
+    "/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/FoodItem" },
+      "description": "Public restaurant menu catalog."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Active discount coupon definitions."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders isolated per user or admin."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Payment transaction ledger."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/RestaurantSettings" },
+      "description": "Public restaurant settings and ordering availability."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Admin and customer order notifications."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Dawat Hub",
+  "description": "Modern royal Indian restaurant online food ordering platform with live order tracking and a secure admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
