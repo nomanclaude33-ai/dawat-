@@ -14,6 +14,7 @@ import { CartDrawer } from './components/customer/CartDrawer';
 import { CheckoutPage } from './components/customer/CheckoutPage';
 import { OrdersPage } from './components/customer/OrdersPage';
 import { AboutPage, ContactPage } from './components/customer/AboutContactPages';
+import { PolicyPage } from './components/customer/PolicyPages';
 import { AdminLoginPage } from './components/admin/AdminLoginPage';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { CheckCircle2, Info, X, AlertCircle } from 'lucide-react';
@@ -184,6 +185,18 @@ const AppShell: React.FC = () => {
       ? 'orders'
       : pathname === '/checkout'
       ? 'checkout'
+      : pathname === '/terms' || pathname === '/terms-and-conditions'
+      ? 'terms'
+      : pathname === '/privacy' || pathname === '/privacy-policy'
+      ? 'privacy'
+      : pathname === '/refund' ||
+        pathname === '/refund-policy' ||
+        pathname === '/cancellation-and-refund'
+      ? 'refund'
+      : pathname === '/shipping' ||
+        pathname === '/shipping-policy' ||
+        pathname === '/delivery-policy'
+      ? 'shipping'
       : 'home';
 
   return (
@@ -212,11 +225,18 @@ const AppShell: React.FC = () => {
             initialCoupon={checkoutCoupon}
             onBack={() => navigate('/menu')}
             onOrderPlaced={() => navigate('/orders')}
+            onNavigate={navigate}
           />
         )}
         {activeRoute === 'orders' && <OrdersPage />}
         {activeRoute === 'about' && <AboutPage onNavigate={navigate} />}
         {activeRoute === 'contact' && <ContactPage />}
+        {(activeRoute === 'terms' ||
+          activeRoute === 'privacy' ||
+          activeRoute === 'refund' ||
+          activeRoute === 'shipping') && (
+          <PolicyPage type={activeRoute} onNavigate={navigate} />
+        )}
       </main>
 
       <Footer onNavigate={navigate} />

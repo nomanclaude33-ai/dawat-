@@ -2,7 +2,17 @@ import React, { useState } from 'react';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 
-export type CustomerRoute = 'home' | 'menu' | 'about' | 'contact' | 'orders' | 'checkout';
+export type CustomerRoute =
+  | 'home'
+  | 'menu'
+  | 'about'
+  | 'contact'
+  | 'orders'
+  | 'checkout'
+  | 'terms'
+  | 'privacy'
+  | 'refund'
+  | 'shipping';
 
 interface NavbarProps {
   activeRoute: CustomerRoute;

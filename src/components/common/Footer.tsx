@@ -17,7 +17,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
     <footer className="bg-[#242424] text-[#F5ECE0] mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10">
           {/* Brand */}
           <div className="space-y-4">
             <h3 className="font-display text-2xl font-bold text-[#D6A84B]">
@@ -55,6 +55,33 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <li>
                 <a href="/contact" onClick={(e) => go(e, '/contact')} className="hover:text-[#D6A84B] transition-colors">
                   Contact & Catering
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Policies (Razorpay / Compliance) */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-semibold text-[#FFFFFF]">Policies</h4>
+            <ul className="space-y-2.5 text-sm text-[#D8CFC2]">
+              <li>
+                <a href="/terms" onClick={(e) => go(e, '/terms')} className="hover:text-[#D6A84B] transition-colors">
+                  Terms &amp; Conditions
+                </a>
+              </li>
+              <li>
+                <a href="/privacy" onClick={(e) => go(e, '/privacy')} className="hover:text-[#D6A84B] transition-colors">
+                  Privacy Policy
+                </a>
+              </li>
+              <li>
+                <a href="/refund" onClick={(e) => go(e, '/refund')} className="hover:text-[#D6A84B] transition-colors">
+                  Cancellation &amp; Refund
+                </a>
+              </li>
+              <li>
+                <a href="/shipping" onClick={(e) => go(e, '/shipping')} className="hover:text-[#D6A84B] transition-colors">
+                  Shipping &amp; Delivery
                 </a>
               </li>
             </ul>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Clock, MapPin, Phone } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { HERO_IMAGE } from '../../data/seedData';
 import type { FoodItem } from '../../types/dawat';
 import { SafeImage } from '../common/SafeImage';
 import { FoodCard } from './FoodCard';
@@ -35,8 +36,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section className="relative bg-[#2B0C13] text-[#FFF9F0] overflow-hidden">
         <div className="absolute inset-0">
           <SafeImage
-            src="/assets/aistudio/WhatsApp_Image_2026-05-10_at_11.29.59_PM_d081525d.jpeg"
-            alt="Dawat Hub hero background"
+            src={HERO_IMAGE}
+            alt="Royal Indian banquet spread at Dawat Hub"
             className="w-full h-full object-cover object-center"
           />
           <div

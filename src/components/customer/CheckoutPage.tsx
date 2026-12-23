@@ -9,12 +9,14 @@ interface CheckoutPageProps {
   initialCoupon: string;
   onBack: () => void;
   onOrderPlaced: (order: Order) => void;
+  onNavigate?: (path: string) => void;
 }
 
 export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   initialCoupon,
   onBack,
   onOrderPlaced,
+  onNavigate,
 }) => {
   const { cart, coupons, settings, user, profile, addresses, placeOrder, showToast } =
     useStore();
@@ -481,6 +483,62 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           <p className="text-[11px] text-[#6B6258] flex items-center justify-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-[#701C2C]" />
             <span>Prices and coupons are validated securely on our server.</span>
+          </p>
+
+          <p className="text-[11px] text-[#6B6258] text-center leading-relaxed">
+            By placing your order, you agree to our{' '}
+            <a
+              href="/terms"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('/terms');
+                }
+              }}
+              className="text-[#701C2C] hover:underline"
+            >
+              Terms
+            </a>
+            ,{' '}
+            <a
+              href="/privacy"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('/privacy');
+                }
+              }}
+              className="text-[#701C2C] hover:underline"
+            >
+              Privacy
+            </a>
+            ,{' '}
+            <a
+              href="/refund"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('/refund');
+                }
+              }}
+              className="text-[#701C2C] hover:underline"
+            >
+              Cancellation &amp; Refund
+            </a>
+            , and{' '}
+            <a
+              href="/shipping"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('/shipping');
+                }
+              }}
+              className="text-[#701C2C] hover:underline"
+            >
+              Delivery Policy
+            </a>
+            .
           </p>
         </aside>
       </form>
