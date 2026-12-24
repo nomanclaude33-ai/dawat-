@@ -16,7 +16,8 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
   const [authStatus, setAuthStatus] = useState<{
     envPasscodeConfigured: boolean;
     claimed: boolean;
-  }>({ envPasscodeConfigured: false, claimed: false });
+    backendAvailable: boolean;
+  }>({ envPasscodeConfigured: false, claimed: false, backendAvailable: true });
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -29,14 +30,22 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
 
   useEffect(() => {
     fetch('/api/admin/auth-status')
-      .then((r) => r.json())
-      .then((d) =>
+      .then(async (r) => {
+        const ct = r.headers.get('content-type') || '';
+        if (!r.ok || !ct.includes('application/json')) {
+          setAuthStatus((prev) => ({ ...prev, backendAvailable: false }));
+          return;
+        }
+        const d = await r.json();
         setAuthStatus({
           envPasscodeConfigured: Boolean(d.envPasscodeConfigured),
           claimed: Boolean(d.claimed),
-        })
-      )
-      .catch(() => {});
+          backendAvailable: true,
+        });
+      })
+      .catch(() => {
+        setAuthStatus((prev) => ({ ...prev, backendAvailable: false }));
+      });
   }, []);
 
   const showClaimMode = !authStatus.envPasscodeConfigured && !authStatus.claimed;
@@ -54,6 +63,13 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode }),
       });
+      const ct = res.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) {
+        setError(
+          'Passcode login requires the Node.js backend server (/api/*). On static hosts like Netlify, please use Google Admin Sign-In above.'
+        );
+        return;
+      }
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'Authentication failed.');
@@ -121,47 +137,59 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
         </div>
 
         {/* Server-verified passcode / first-run setup */}
-        <form onSubmit={handlePasscodeSubmit} className="space-y-3">
-          <label
-            htmlFor="admin-passcode-input"
-            className="block text-xs font-semibold text-[#443C36]"
-          >
-            {showClaimMode
-              ? 'First-Run Setup: Create Admin Passcode'
-              : 'Staff Admin Passcode'}
-          </label>
-          <div className="relative">
-            <KeyRound className="w-4 h-4 text-[#8A7F73] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              id="admin-passcode-input"
-              type="password"
-              required
-              minLength={6}
-              value={passcode}
-              onChange={(e) => setPasscode(e.target.value)}
-              placeholder={showClaimMode ? 'Choose at least 6 characters' : 'Enter passcode'}
-              className="w-full rounded-lg border border-[#E7DCCB] bg-white pl-10 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#D6A84B]"
-            />
-          </div>
-          {showClaimMode && (
-            <p className="text-[11px] text-[#6B6258]">
-              No passcode is configured yet. Create a one-time server-hashed passcode to
-              unlock the admin workspace.
+        {!authStatus.backendAvailable ? (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950 space-y-1.5 leading-relaxed">
+            <p className="font-semibold">Staff passcode login unavailable on static hosting</p>
+            <p>
+              This host does not run the backend API server (<code>/api/*</code>). Use{' '}
+              <strong>Continue with Google Admin</strong> above (ensure this domain is added under{' '}
+              Firebase Authentication → Authorized domains), or host the full-stack server for
+              passcode login, checkout validation, and Razorpay.
             </p>
-          )}
-          {error && <p className="text-xs text-[#701C2C]">{error}</p>}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2.5 px-4 rounded-lg border border-[#701C2C] text-[#701C2C] text-sm font-semibold hover:bg-[#701C2C] hover:text-white transition-colors cursor-pointer"
-          >
-            {loading
-              ? 'Verifying...'
-              : showClaimMode
-              ? 'Set Admin Passcode & Enter'
-              : 'Sign in with Passcode'}
-          </button>
-        </form>
+          </div>
+        ) : (
+          <form onSubmit={handlePasscodeSubmit} className="space-y-3">
+            <label
+              htmlFor="admin-passcode-input"
+              className="block text-xs font-semibold text-[#443C36]"
+            >
+              {showClaimMode
+                ? 'First-Run Setup: Create Admin Passcode'
+                : 'Staff Admin Passcode'}
+            </label>
+            <div className="relative">
+              <KeyRound className="w-4 h-4 text-[#8A7F73] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                id="admin-passcode-input"
+                type="password"
+                required
+                minLength={6}
+                value={passcode}
+                onChange={(e) => setPasscode(e.target.value)}
+                placeholder={showClaimMode ? 'Choose at least 6 characters' : 'Enter passcode'}
+                className="w-full rounded-lg border border-[#E7DCCB] bg-white pl-10 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#D6A84B]"
+              />
+            </div>
+            {showClaimMode && (
+              <p className="text-[11px] text-[#6B6258]">
+                No passcode is configured yet. Create a one-time server-hashed passcode to
+                unlock the admin workspace.
+              </p>
+            )}
+            {error && <p className="text-xs text-[#701C2C]">{error}</p>}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-2.5 px-4 rounded-lg border border-[#701C2C] text-[#701C2C] text-sm font-semibold hover:bg-[#701C2C] hover:text-white transition-colors cursor-pointer"
+            >
+              {loading
+                ? 'Verifying...'
+                : showClaimMode
+                ? 'Set Admin Passcode & Enter'
+                : 'Sign in with Passcode'}
+            </button>
+          </form>
+        )}
       </div>
     </div>
   );
